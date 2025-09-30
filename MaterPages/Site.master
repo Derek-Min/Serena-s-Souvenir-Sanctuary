@@ -1,0 +1,140 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.master.cs" Inherits="MaterPages_MasterPage" %>
+<!DOCTYPE html>
+<html>
+<head runat="server">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Serena's Souvenir Sanctuary</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="~/Styles/site.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="~/Scripts/site.js"></script>
+</head>
+<body class="page-body">
+<form id="formMaster" runat="server">
+  <header class="site-header bg-primary text-white">
+  <div class="container py-2">
+
+    <!-- Row 1: Brand (left) + Cart + Account (right) + Mobile toggle -->
+    <div class="d-flex align-items-center">
+      <!-- Brand -->
+      <a runat="server" href="~/Public_Pages/Default.aspx"
+         class="header-brand text-decoration-none me-auto">
+        <span class="brand-logo h4 m-0 text-white">Serena's Souvenir Sanctuary</span>
+      </a>
+
+      <!-- Cart (single, shared) -->
+      <asp:HyperLink runat="server" CssClass="btn btn-sm btn-outline-light me-2"
+                     NavigateUrl="~/Member/Cart.aspx">
+       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
+  <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+    </svg>
+        <span class="badge bg-light text-primary ms-1">
+          <asp:Literal ID="litCartCount" runat="server" />
+        </span>
+      </asp:HyperLink>
+
+      <!-- Mobile toggle -->
+      <button class="btn btn-sm btn-outline-light d-lg-none"
+              type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav">
+        Menu
+      </button>
+
+      <!-- Account actions -->
+      <div class="account-actions d-none d-lg-flex align-items-center gap-2 ms-3">
+        <!-- Guest -->
+        <asp:PlaceHolder ID="phAnonymous" runat="server">
+          <span class="welcome-text me-2">Welcome, Guest</span>
+          <asp:HyperLink runat="server" CssClass="btn btn-sm btn-outline-light"
+                         NavigateUrl="~/Member/Register.aspx" Text="Register" />
+          <asp:HyperLink runat="server" CssClass="btn btn-sm btn-light text-primary"
+                         NavigateUrl="~/Member/Login.aspx" Text="Login" />
+          <!-- NEW: Admin Login button for guests -->
+          <asp:HyperLink ID="lnkAdminLogin" runat="server"
+                         CssClass="btn btn-sm btn-outline-warning"
+                         NavigateUrl="~/Admin/Login.aspx" Text="Admin Login" />
+        </asp:PlaceHolder>
+
+
+
+        <!-- Logged in -->
+        <asp:PlaceHolder ID="phLoggedIn" runat="server" Visible="false">
+          <span class="welcome-text me-2">
+            Hello, <asp:LoginName ID="LoginName1" runat="server" />!
+          </span>
+          <!-- Visible only for admins (toggled in code-behind) -->
+          <asp:HyperLink ID="lnkAdmin" runat="server"
+               NavigateUrl="~/Admin/Products.aspx"
+               CssClass="btn btn-sm btn-outline-light"
+               Text="Admin" Visible="false" />
+
+            <!-- NEW: Order Logs (only for admins) -->
+            <asp:HyperLink ID="lnkOrderLogs" runat="server"
+               NavigateUrl="~/Admin/OrderLogs.aspx"
+               CssClass="btn btn-sm btn-outline-light"
+               Text="Order Logs" Visible="false" />
+
+            <asp:HyperLink ID="lnkFeedbackList" runat="server"
+                        NavigateUrl="~/Admin/FeedbackList.aspx"
+                        CssClass="btn btn-outline-light ms-2"
+                        Text="Feedback List" Visible="false" />
+
+             <!-- Reports (only for admins) -->
+              <asp:HyperLink ID="lnkReports" runat="server"
+                 NavigateUrl="~/Admin/Reports.aspx"
+                 CssClass="btn btn-sm btn-outline-light"
+                 Text="Reports"
+                 Visible="false" />
+
+
+          <asp:HyperLink ID="lnkProfile" runat="server" CssClass="btn btn-sm btn-outline-light"
+                         NavigateUrl="~/Member/Profile.aspx" Text="Profile" Visible="false"/>
+          
+
+          <asp:HyperLink ID="lnkMyOrders" runat="server"
+                            NavigateUrl="~/Member/Order_status.aspx"
+                            CssClass="btn btn-sm btn-outline-light"
+                            Text="My Orders" Visible="false" />
+        <asp:LoginStatus ID="LoginStatus1" runat="server"
+                 LogoutAction="Redirect"
+                 LogoutPageUrl="~/Public_Pages/Default.aspx"
+                 OnLoggedOut="LoginStatus1_LoggedOut"
+                 CssClass="btn btn-sm btn-light text-primary" />
+        </asp:PlaceHolder>
+      </div>
+    </div>
+
+    <!-- Row 2: Nav (always below brand) -->
+    <nav id="primaryNav" class="collapse d-lg-block mt-2">
+      <ul class="nav">
+        <li class="nav-item">
+          <a runat="server" class="nav-link text-white px-0 me-4" href="~/Public_Pages/Products.aspx">Products</a>
+        </li>
+        <li class="nav-item">
+          <a runat="server" class="nav-link text-white px-0 me-4" href="~/Public_Pages/About.aspx">About</a>
+        </li>
+        <li class="nav-item">
+          <a runat="server" class="nav-link text-white px-0 me-4" href="~/Public_Pages/Contact.aspx">Contact</a>
+        </li>
+        <li class="nav-item">
+          <a runat="server" class="nav-link text-white px-0" href="~/Public_Pages/Feedback.aspx">Feedback</a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+</header>
+
+
+
+  <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+
+  <footer class="site-footer mt-5 border-top">
+    <div class="container py-4 small d-flex justify-content-between">
+      <span>&copy; <%= DateTime.Now.Year %> Serena's Souvenir Sanctuary</span>
+      <span>Souvenir Shop</span>
+    </div>
+  </footer>
+</form>
+</body>
+</html>

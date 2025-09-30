@@ -1,0 +1,228 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>README - Serena's Souvenir Sanctuary</title>
+    <style>
+        body {
+            font-family: Arial,Helvetica,sans-serif;
+            line-height: 1.55;
+            margin: 24px;
+            color: #222
+        }
+
+        h1, h2 {
+            margin: 0 0 .4rem
+        }
+
+        h1 {
+            font-size: 1.8rem
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            margin-top: 1.2rem
+        }
+
+        code {
+            background: #f6f8fa;
+            padding: 2px 6px;
+            border-radius: 4px
+        }
+
+        pre {
+            background: #f6f8fa;
+            padding: 12px;
+            border-radius: 6px;
+            overflow: auto
+        }
+
+        .muted {
+            color: #666
+        }
+
+        ul, ol {
+            margin: .4rem 0 .9rem 1.4rem
+        }
+
+        .kbd {
+            border: 1px solid #ddd;
+            border-bottom-width: 2px;
+            padding: 0 4px;
+            border-radius: 3px;
+            background: #fff
+        }
+    </style>
+</head>
+<body>
+    <h1>Serena's Souvenir Sanctuary</h1>
+    <p class="muted">ASP.NET Web Forms (.NET Framework 4.8) + Bootstrap 5. Includes registration/login (Forms Auth), product catalog, cart/checkout, feedback, and admin tools (products, order logs, <strong>Reports</strong> with CSV downloads).</p>
+
+    <h2>Quick Start</h2>
+    <ol>
+        <li>Open Visual Studio (2022+). Use <em>File → Open → Web Site…</em> and select this folder.</li>
+        <li>
+            Create/attach the LocalDB database <code>App_Data/SerenasSanctuary.mdf</code>.
+            <br />SQL Server Object Explorer → (localdb)\MSSQLLocalDB → right-click <span class="kbd">Databases</span>.
+        </li>
+        <li>Run <code>App_Data/schema.sql</code> to create tables and seed data.</li>
+        <li>Press <span class="kbd">F5</span> to run.</li>
+    </ol>
+
+    <h2>Test Accounts</h2>
+    <ul>
+        <li><strong>Admin</strong>: <code>admin@Min.com</code> / <code>min123!</code></li>
+        <li><strong>Member</strong>: <code>minthant@gmail.com</code> / <code>minthant</code></li>
+    </ul>
+
+    <h2>Technology</h2>
+    <ul>
+        <li>ASP.NET Web Forms, .NET Framework 4.8</li>
+        <li>SQL Server LocalDB (MDF in <code>App_Data</code>)</li>
+        <li>Bootstrap 5 (CDN)</li>
+    </ul>
+
+    <h2>Configuration</h2>
+    <p><strong>web.config</strong> highlights:</p>
+    <pre>&lt;connectionStrings&gt;
+  &lt;add name="AppDb"
+       connectionString="Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\SerenasSanctuary.mdf;Integrated Security=True;MultipleActiveResultSets=True"
+       providerName="System.Data.SqlClient" /&gt;
+&lt;/connectionStrings&gt;
+
+&lt;appSettings&gt;
+  &lt;!-- Only this email is treated as Admin in code --&gt;
+  &lt;add key="FixedAdminEmail" value="admin@Min.com" /&gt;
+  &lt;add key="FixedAdminPasswordHash" value="47ab99c3...77de" /&gt;
+&lt;/appSettings&gt;
+
+&lt;system.web&gt;
+  &lt;authentication mode="Forms"&gt;
+    &lt;forms loginUrl="~/Member/Login.aspx" timeout="2880" /&gt;
+  &lt;/authentication&gt;
+  &lt;authorization&gt;&lt;allow users="*" /&gt;&lt;/authorization&gt;
+&lt;/system.web&gt;
+
+&lt;!-- Protect folders --&gt;
+&lt;location path="Member"&gt;&lt;system.web&gt;&lt;authorization&gt;&lt;deny users="?" /&gt;&lt;/authorization&gt;&lt;/system.web&gt;&lt;/location&gt;
+&lt;location path="Admin"&gt;&lt;system.web&gt;&lt;authorization&gt;&lt;deny users="?" /&gt;&lt;/authorization&gt;&lt;/system.web&gt;&lt;/location&gt;
+  </pre>
+    <p><strong>Login code</strong> sets the auth cookie with the email so <code>User.Identity.Name == FixedAdminEmail</code>:</p>
+    <pre>FormsAuthentication.SetAuthCookie(inputEmail, false);</pre>
+
+    <h2>Master Page</h2>
+    <ul>
+        <li>Master file is <code>/Site.master</code> (root). Content pages should use <code>MasterPageFile="~/Site.master"</code>.</li>
+        <li>If you ever see “The file ‘/Site.master’ does not exist”, make sure <code>/Admin</code> is not configured as a separate IIS application (or copy the master into it).</li>
+    </ul>
+
+    <h2>Database Schema (essential tables)</h2>
+    <pre>-- customers
+[id] INT IDENTITY PK, [fullname] VARCHAR(150), [email] VARCHAR(150) UNIQUE, [password] VARCHAR(256), [phone] VARCHAR(50)
+
+-- customer_address
+[id] INT IDENTITY PK, [customer_id] INT FK → customers(id),
+[address] NVARCHAR(500), [postal_code] VARCHAR(20), [city] VARCHAR(100)
+
+-- order  (reserved word → referenced as [dbo].[order])
+[id] INT IDENTITY PK, [customer_id] INT FK, [payment_id] INT FK, [address_id] INT FK,
+[payment_type] NVARCHAR(50), [status] NVARCHAR(30) DEFAULT 'Pending',
+[total_amount] DECIMAL(12,2) DEFAULT 0, [quantity] INT DEFAULT 1,
+[order_date] DATETIME DEFAULT GETDATE()
+</pre>
+    <p class="muted">Note: Table name <code>order</code> is reserved; always use brackets: <code>[dbo].[order]</code>.</p>
+
+    <h2>Features</h2>
+    <ul>
+        <li><strong>Public</strong>: Home, Products, About, Contact, Feedback.</li>
+        <li><strong>Member</strong>: Cart, Checkout, Profile, Order Status.</li>
+        <li><strong>Admin</strong>: Products CRUD, Order Logs, <strong>Reports</strong>.</li>
+    </ul>
+
+    <h2>Admin → Reports</h2>
+    <p>Located at <code>/Admin/Reports.aspx</code> (link visible only to Admin). Single page with tabs:</p>
+    <ul>
+        <li><strong>Orders</strong> (default): filter by <em>From</em>/<em>To</em> date and <em>Status</em>, preview grid, download CSV.</li>
+        <li><strong>Products</strong>: preview and CSV; detects columns dynamically if schema differs.</li>
+        <li><strong>Customers</strong>: preview and CSV (no passwords exported).</li>
+        <li><strong>Addresses</strong>: preview and CSV with customer join.</li>
+    </ul>
+    <p><strong>Filters</strong>:</p>
+    <ul>
+        <li>Date inputs use HTML5 <code>TextMode="Date"</code>; server parsing accepts <code>yyyy-MM-dd</code>, <code>dd/MM/yyyy</code>, <code>MM/dd/yyyy</code>.</li>
+        <li>Dates are normalized to SQL DATETIME range and handled as: <code>OrderDate &gt;= From</code> and <code>OrderDate &lt; To+1day</code> (exclusive upper bound) to avoid time-of-day issues.</li>
+    </ul>
+
+    <h2>Troubleshooting</h2>
+    <ul>
+        <li>
+            <strong>403 Forbidden on /Admin</strong>:
+            <ul>
+                <li>Ensure you log in as <code>admin@Min.com</code> and that your login sets <code>FormsAuthentication.SetAuthCookie(email,...)</code>.</li>
+                <li>
+                    Code checks FixedAdminEmail instead of Roles; optionally enforce in <code>web.config</code>:
+                    <pre>&lt;location path="Admin"&gt;&lt;system.web&gt;&lt;authorization&gt;
+  &lt;deny users="?" /&gt; &lt;allow users="admin@Min.com" /&gt; &lt;deny users="*" /&gt;
+&lt;/authorization&gt;&lt;/system.web&gt;&lt;/location&gt;</pre>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <strong>Parser: “/Site.master does not exist”</strong>:
+            <ul>
+                <li>Use <code>MasterPageFile="~/Site.master"</code> and verify <code>/Admin</code> isn’t a separate IIS application (or copy the master there).</li>
+            </ul>
+        </li>
+        <li>
+            <strong>SqlDateTime overflow</strong>:
+            <ul>
+                <li>Empty/invalid dates can produce <code>0001-01-01</code>. The page clamps dates to SQL’s range (1753-01-01 .. 9999-12-31) and uses next-day exclusive upper bound.</li>
+            </ul>
+        </li>
+        <li>
+            <strong>Invalid column name in Products</strong>:
+            <ul>
+                <li>The Products report builds a dynamic SELECT based on actual columns (e.g., <code>id</code>, <code>name</code>, <code>price</code>, <code>quantity</code>). If you prefer fixed columns, update the query to match your DDL.</li>
+            </ul>
+        </li>
+        <li>
+            <strong>SSDT errors (SQL71501/SQL71508)</strong>:
+            <ul>
+                <li>Name all constraints (PK/FK/DF), don’t duplicate <code>CREATE TABLE</code> definitions, and always bracket <code>[dbo].[order]</code>.</li>
+            </ul>
+        </li>
+        <li>
+            <strong>Reports link not visible</strong>:
+            <ul>
+                <li>Master code toggles <code>lnkReports.Visible = isAuth &amp;&amp; isAdmin</code>. Also note the header uses <code>d-none d-lg-flex</code> (hidden on small screens).</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h2>Folder Structure (trimmed)</h2>
+    <pre>/Admin
+  Products.aspx(.cs)
+  OrderLogs.aspx(.cs)
+  Reports.aspx(.cs)
+  Login.aspx(.cs)
+ /App_Data
+  SerenasSanctuary.mdf
+  schema.sql
+ /Member
+  Cart.aspx, Checkout.aspx, Profile.aspx, Order_Status.aspx, Login.aspx, Register.aspx
+ /Public_Pages
+  Default.aspx, Products.aspx, About.aspx, Contact.aspx, Feedback.aspx
+ /Styles, /Scripts
+ Site.master(.cs)
+ README.html
+  </pre>
+
+    <h2>Security Notes</h2>
+    <ul>
+        <li>Never include password hashes in any report export.</li>
+        <li>Admin is restricted by fixed email (or <code>web.config</code>); the UI hides admin links for non-admins.</li>
+    </ul>
+
+    <p class="muted">© 2025 Serena's Souvenir Sanctuary</p>
+</body>
+</html>

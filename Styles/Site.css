@@ -1,0 +1,206 @@
+﻿:root {
+    --brand-bg: #0d6efd; /* header background */
+    --brand-text: #ffffff; /* header text */
+    --brand-text-dim: rgba(255,255,255,.8);
+    --page-bg: #f6f8ff;
+    --card-radius: 1rem;
+}
+
+.page-body {
+    background: var(--page-bg);
+}
+
+/* Header */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.header-bar {
+    background: var(--brand-bg);
+    color: var(--brand-text);
+}
+
+.header-brand .brand-logo {
+    color: var(--brand-text);
+    font-weight: 700;
+    font-size: 1.35rem;
+    white-space: nowrap;
+}
+
+.nav-primary {
+    flex: 1 1 auto;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
+
+    .nav-primary .nav-link {
+        color: var(--brand-text);
+        text-decoration: none;
+        padding: .5rem .35rem;
+        border-radius: .375rem;
+    }
+
+        .nav-primary .nav-link:hover, .nav-primary .nav-link:focus {
+            background: rgba(255,255,255,.15);
+            color: #fff;
+        }
+
+.account-actions .welcome-text {
+    color: var(--brand-text-dim);
+}
+
+.account-actions .btn {
+    border-color: rgba(255,255,255,.55);
+    color: var(--brand-text);
+}
+
+    .account-actions .btn:hover {
+        background: #ffffff;
+        color: #0d6efd;
+    }
+
+@media (max-width: 991.98px) {
+    .nav-primary {
+        width: 100%;
+        margin-top: .5rem;
+    }
+
+    #primaryNav.collapse.show {
+        display: block;
+    }
+
+    .nav-primary .nav-link {
+        display: block;
+        padding: .6rem .5rem;
+    }
+}
+
+/* Hero */
+.hero-banner {
+    background: linear-gradient(180deg, #eef3ff, #ffffff);
+}
+
+.hero-has-image {
+    position: relative;
+    min-height: 360px;
+    overflow: hidden;
+    border-bottom-left-radius: 1.5rem;
+    border-bottom-right-radius: 1.5rem;
+}
+
+.hero-visual {
+    position: absolute;
+    inset: 0;
+    background-image: url('../Images/Souvenir-store.jpg');
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.05);
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.55));
+}
+
+.hero-content {
+    position: relative;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,.35);
+}
+
+@media (min-width:992px) {
+    .hero-has-image {
+        min-height: 440px;
+    }
+}
+
+/* Sections & images */
+.section-title {
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.feature-gallery {
+    background: #fff;
+}
+
+.image-frame {
+    display: block;
+    border-radius: 1rem;
+}
+
+.profile-card {
+    border-radius: 1rem;
+}
+
+.profile-photo {
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+}
+
+/* Product grid */
+.product-grid .card {
+    border: 0;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+}
+
+.image-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.product-card .card-body {
+    padding: 1rem 1.25rem;
+}
+
+.product-card .price-pill {
+    font-weight: 600;
+}
+
+/* Footer & forms */
+.site-footer {
+    background: #fff;
+}
+
+.form-field {
+    border-radius: .5rem;
+}
+
+.header-bar {
+    background: #0d6efd; /* bootstrap primary */
+    padding: .5rem 0;
+}
+
+.header-brand .brand-logo {
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+
+.nav-primary .nav-link {
+    color: rgba(255,255,255,.85);
+    padding: .25rem .75rem;
+}
+
+    .nav-primary .nav-link:hover {
+        color: #fff;
+    }
+
+.account-actions .btn {
+    border-radius: .5rem;
+}
+
+.welcome-text {
+    color: #fff;
+    opacity: .9;
+}
+
+
